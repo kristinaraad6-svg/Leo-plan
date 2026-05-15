@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Leo — Developmental & Behavioural Analysis</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f4f6f9;color:#1a1e2e;font-family:Georgia,'Times New Roman',serif;padding-bottom:80px}
+h1{font-weight:normal;font-size:26px;color:#fff;line-height:1.3}
+h3{font-weight:600;font-family:sans-serif;font-size:16px;color:#1a1e2e;margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid #e2e6f0}
+p{line-height:1.9;color:#2d3348;margin:0 0 14px;font-size:15px}
+strong{color:#1a1e2e}
+ul{padding-left:0;list-style:none}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1a1e2e 0%,#2d3660 60%,#1a1e2e 100%);padding:44px 24px 36px;position:relative;overflow:hidden}
+.header-glow{position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(232,115,74,0.2),transparent 70%);pointer-events:none}
+.header-inner{max-width:880px;margin:0 auto}
+.header-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.header-bar{width:5px;height:54px;background:linear-gradient(to bottom,#e8734a,#4ab8c1);border-radius:3px;flex-shrink:0}
+.header-kicker{font-size:10px;letter-spacing:4px;color:rgba(255,255,255,0.5);text-transform:uppercase;margin-bottom:6px;font-family:sans-serif}
+.header-sub{color:rgba(255,255,255,0.72);margin:14px 0 0 19px;font-size:14px;font-style:italic;max-width:680px;line-height:1.8}
+.header-meta{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0 0 19px}
+.meta-label{font-size:9px;color:rgba(255,255,255,0.45);letter-spacing:2px;text-transform:uppercase;font-family:sans-serif;margin-bottom:2px}
+.meta-val{font-size:13px;color:#e8734a;font-weight:700;font-family:sans-serif}
+
+/* NAV */
+.nav{background:#fff;border-bottom:2px solid #e2e6f0;padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.nav-inner{max-width:880px;margin:0 auto;display:flex;overflow-x:auto}
+.nav-btn{background:none;border:none;padding:15px 18px;font-family:sans-serif;font-size:12px;font-weight:600;white-space:nowrap;transition:color 0.2s;border-bottom:3px solid transparent;color:#7a839a;cursor:pointer;margin-bottom:-2px}
+.nav-btn:hover{color:#1a1e2e}
+.nav-btn.active{color:#e8734a;border-bottom-color:#e8734a}
+
+/* CONTENT */
+.content{max-width:880px;margin:0 auto;padding:36px 24px 0}
+.section{display:none}
+.section.active{display:block}
+
+/* CALLOUT */
+.callout{border-radius:10px;padding:16px 20px;margin:20px 0;border-left-width:4px;border-left-style:solid}
+.callout-title{font-family:sans-serif;font-size:13px;font-weight:700;margin-bottom:8px}
+.callout-body{line-height:1.8;font-size:14px;color:#2d3348}
+
+/* EXPANDABLE BEHAVIOUR CARDS */
+.expand-wrap{background:#fff;border:1px solid #e2e6f0;border-radius:10px;margin:8px 0;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.expand-btn{width:100%;background:none;border:none;padding:16px 20px;text-align:left;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.expand-btn:hover{background:#fafbfd}
+.expand-btn-label{font-family:sans-serif;font-size:14px;font-weight:600;color:#1a1e2e}
+.expand-icon{color:#e8734a;font-size:24px;transition:transform 0.2s;display:inline-block;line-height:1;font-weight:300}
+.expand-body{padding:0 20px 20px;display:none;border-top:1px solid #f0f2f7}
+.expand-body.open{display:block}
+.expand-text{color:#2d3348;line-height:1.9;font-size:14px;margin:14px 0 14px}
+.input-link{border-left:4px solid #e8734a;padding:12px 16px;border-radius:6px;background:#fff8f5}
+.input-link-label{font-family:sans-serif;font-size:10px;color:#e8734a;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;font-weight:700}
+.input-link-text{color:#2d3348;font-size:14px;line-height:1.75}
+
+/* BULLET LIST */
+.bullet-list li{display:flex;gap:12px;margin:12px 0;font-size:15px;line-height:1.75;color:#2d3348}
+.bullet-dot{width:7px;height:7px;border-radius:50%;background:#e8734a;flex-shrink:0;margin-top:8px}
+
+/* TWO COL CARDS */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 28px}
+.col-card{background:#fff;border-radius:10px;padding:18px;border-top:4px solid;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.col-card-title{font-family:sans-serif;font-size:13px;font-weight:700;margin-bottom:12px}
+.col-card-item{font-size:13px;color:#2d3348;padding:6px 0;border-bottom:1px solid #f0f2f7;line-height:1.5}
+.col-card-item:last-child{border-bottom:none}
+
+/* ROUTINE TABLE */
+.routine-row{display:grid;grid-template-columns:110px 1fr 185px;gap:12px;border-bottom:1px solid #e8ecf4;padding:14px 0;align-items:start}
+.routine-time{font-family:sans-serif;font-size:11px;color:#4ab8c1;font-weight:700;padding-top:3px;letter-spacing:0.3px}
+.routine-activity{font-family:sans-serif;font-size:14px;font-weight:700;color:#1a1e2e;margin-bottom:4px}
+.routine-detail{font-size:13px;color:#4a5268;line-height:1.7}
+.routine-why{background:#fffbf0;border:1px solid #f0e4b0;border-radius:8px;padding:10px 12px}
+.routine-why-label{font-family:sans-serif;font-size:9px;color:#b08a20;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;font-weight:700}
+.routine-why-text{font-size:12px;color:#5a4a1a;line-height:1.6}
+
+/* ACTION CARDS */
+.action-card{background:#fff;border:1px solid #e2e6f0;border-radius:12px;padding:20px 22px;margin:14px 0;position:relative;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.action-card-inner{display:flex;gap:14px;align-items:flex-start}
+.action-num{width:32px;height:32px;border-radius:8px;background:#fff4ef;color:#e8734a;font-family:sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #fdd9c8}
+.action-title{font-family:sans-serif;font-size:15px;font-weight:700;color:#1a1e2e;margin-bottom:8px}
+.action-body{font-size:14px;color:#2d3348;line-height:1.9}
+.critical-tag{position:absolute;top:16px;right:16px;background:#fef0f0;color:#c0392b;font-family:sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:4px 10px;border-radius:4px;border:1px solid #f5c6c6;font-weight:700}
+
+/* PLAN TABS */
+.plan-tabs{display:flex;gap:8px;margin:24px 0 20px;flex-wrap:wrap}
+.plan-tab{background:#fff;color:#7a839a;border:1.5px solid #e2e6f0;border-radius:8px;padding:10px 22px;font-family:sans-serif;font-size:13px;font-weight:600;transition:all 0.2s;cursor:pointer}
+.plan-tab:hover{border-color:#bcc2d0;color:#1a1e2e}
+.plan-section{display:none}
+.plan-section.active{display:block}
+
+/* CLOSING NOTE */
+.closing{margin-top:36px;background:#1a1e2e;border-radius:14px;padding:28px}
+.closing-label{font-family:sans-serif;font-size:10px;letter-spacing:3px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-bottom:12px}
+.closing p{color:rgba(255,255,255,0.82);font-size:15px;line-height:1.9}
+.closing-quote{color:#e8734a;font-style:italic;line-height:1.85;margin-top:16px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;font-size:15px}
+
+/* SECTION INTRO LABEL */
+.section-kicker{font-family:sans-serif;font-size:10px;letter-spacing:3px;color:#9aa0b8;text-transform:uppercase;margin-bottom:6px;margin-top:4px}
+
+@media(max-width:640px){
+h1{font-size:20px}
+.two-col{grid-template-columns:1fr}
+.routine-row{grid-template-columns:90px 1fr}
+.routine-why{grid-column:1/-1;margin-top:4px}
+.nav-btn{padding:12px 12px;font-size:11px}
+.header{padding:28px 18px 24px}
+.content{padding:24px 16px 0}
+}
+</style>
+
+</head>
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+  <div class="header-glow"></div>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="header-bar"></div>
+      <div>
+        <div class="header-kicker">Clinical Behavioural Analysis Report</div>
+        <h1>Leo — Age 3<br>Developmental &amp; Behavioural Analysis</h1>
+      </div>
+    </div>
+    <p class="header-sub">Drawing on Dr. Becky Kennedy (Good Inside), Erika Komisar, Aliza Pressman, Jordan Peterson, and peer-reviewed developmental neuroscience — direct links between inputs and behaviours, with a concrete change roadmap structured for a 45-minute podcast recording.</p>
+    <div class="header-meta">
+      <div><div class="meta-label">Child's Age</div><div class="meta-val">3 years</div></div>
+      <div><div class="meta-label">Sibling</div><div class="meta-val">1 year</div></div>
+      <div><div class="meta-label">OT Assessment</div><div class="meta-val">Monday</div></div>
+      <div><div class="meta-label">Framework</div><div class="meta-val">Developmental + Systemic</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+
+<div class="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showSection('behaviours',this)">🧠 Behaviour Analysis</button>
+    <button class="nav-btn" onclick="showSection('inputs',this)">⚡ Inputs &amp; Impact</button>
+    <button class="nav-btn" onclick="showSection('leo',this)">🗓 Leo's Routine (3yr)</button>
+    <button class="nav-btn" onclick="showSection('baby',this)">🌙 Baby's Routine (1yr)</button>
+    <button class="nav-btn" onclick="showSection('plan',this)">🚀 Action Plan</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════════════ BEHAVIOURS -->
+
+<div id="sec-behaviours" class="section active">
+  <div class="section-kicker">Section 01</div>
+
+  <div class="callout" style="background:#fef0f0;border-color:#e05c5c">
+    <div class="callout-title" style="color:#c0392b">⚠ Clinical Framing: Behaviours as Communication</div>
+    <div class="callout-body">Leo's escalating behaviours are not character defects. They are the output of a nervous system that has been chronically dysregulated and has never been required to develop frustration tolerance, impulse control, or deference to external authority. The question is not "what is wrong with Leo?" but "what has his environment consistently taught him?"</div>
+  </div>
+
+  <h3>1.1 The Escalation Timeline: Why 6 Months Ago?</h3>
+  <p>The 6-month onset marker is clinically significant. It maps precisely to when Leo's baby brother transitioned from immobile baby to mobile competitor — crawling, pulling up, demanding parental attention in ways that directly displace Leo. Erika Komisar's work on attachment disruption is directly applicable: when parental attunement becomes diluted — shared between two children, strained by conflict, made inconsistent by irregular structure — the child's brain registers an existential threat. Leo's behaviours are the fight-response of a child whose felt safety has fractured.</p>
+
+  <h3>1.2 Behaviour-by-Behaviour Analysis — click each to expand</h3>
+
+  <div class="expand-wrap">
+    <button class="expand-btn" onclick="toggleExpand(this)">
+      <span class="expand-btn-label">Hitting, Kicking, Throwing Objects</span>
+      <span class="expand-icon">+</span>
+    </button>
+    <div class="expand-body">
+      <div class="expand-text">When a child has never developed the impulse→pause→response neural pathway, the body acts before the mind can intervene. Combined with a high-sugar diet (producing cortisol crashes) and a nervous system primed daily by high-stimulation screen content, Leo exists in a state of chronic physiological hyperarousal. Dr. Becky Kennedy calls this a 'capacity gap' — the child cannot yet do better, but the environment must stop rewarding escalation and start building alternative capacity.</div>
+      <div class="input-link"><div class="input-link-label">Direct Input Link</div><div class="input-link-text">No limits on outdoor access, no consistent consequence for aggression, parental screaming modelling — all teach Leo that escalation produces results.</div></div>
+    </div>
+  </div>
+
+  <div class="expand-wrap">
+    <button class="expand-btn" onclick="toggleExpand(this)">
+      <span class="expand-btn-label">Biting (Teacher — Recent Incident)</span>
+      <span class="expand-icon">+</span>
+    </button>
+    <div class="expand-body">
+      <div class="expand-text">Biting in a 3-year-old is a regression behaviour under extreme stress, more typical of 18–24 months. Its reappearance signals Leo's regulatory system is at capacity. The block-throw one day and bite the next is a child testing adult predictability. He does not trust that adults mean what they say — because in his experience, they usually don't follow through.</div>
+      <div class="input-link"><div class="input-link-label">Direct Input Link</div><div class="input-link-text">Unpredictable consequences at home have taught Leo that adult authority is negotiable. A teacher enforcing a real limit triggered a threat-response, not compliance.</div></div>
+    </div>
+  </div>
+
+  <div class="expand-wrap">
+    <button class="expand-btn" onclick="toggleExpand(this)">
+      <span class="expand-btn-label">Running Away / Ignoring All Instruction</span>
+      <span class="expand-icon">+</span>
+    </button>
+    <div class="expand-body">
+      <div class="expand-text">Leo has been the architect of his own day for his entire life — when he sleeps, whether he goes outside, what he eats. His brain's model of the world is that adult requests are optional. Jordan Peterson's framework on benevolent authority is applicable: children without a clear, firm authority structure don't experience freedom — they experience chaos, which is profoundly anxiety-provoking.</div>
+      <div class="input-link"><div class="input-link-label">Direct Input Link</div><div class="input-link-text">Unrestricted outdoor access at will, no enforced bedtime, never hearing no — all directly produce a child who is ungovernable outside the home.</div></div>
+    </div>
+  </div>
+
+  <div class="expand-wrap">
+    <button class="expand-btn" onclick="toggleExpand(this)">
+      <span class="expand-btn-label">Pushing Baby Brother and Younger Cousins</span>
+      <span class="expand-icon">+</span>
+    </button>
+    <div class="expand-body">
+      <div class="expand-text">Sibling aggression is a textbook expression of displaced attachment anxiety. Leo was the first grandchild, first nephew — the gravitational centre of the whole extended family. That system has shifted radically. He lacks the vocabulary to say "I'm scared you love me less," so he communicates it physically. Erika Komisar's work on attachment disruption maps precisely onto this presentation.</div>
+      <div class="input-link"><div class="input-link-label">Direct Input Link</div><div class="input-link-text">No coached emotional language for jealousy, no dedicated one-on-one parent time, no narrative framing of big brother as a role of strength rather than displacement.</div></div>
+    </div>
+  </div>
+
+  <div class="expand-wrap">
+    <button class="expand-btn" onclick="toggleExpand(this)">
+      <span class="expand-btn-label">Using "Shut Up" and "Stupid"</span>
+      <span class="expand-icon">+</span>
+    </button>
+    <div class="expand-body">
+      <div class="expand-text">Children acquire language from their environment. These words have come from parents during conflict, from television content, or from reactions to his own behaviour. Spider-Man and high-action content packages aggression and dominance language as heroism. At 3, Leo has no framework for the social weight of these words — he uses them because they reliably produce a strong adult reaction.</div>
+      <div class="input-link"><div class="input-link-label">Direct Input Link</div><div class="input-link-text">Parental arguments within earshot, conflict-modelling, and screen content normalising aggressive language directly seed this vocabulary.</div></div>
+    </div>
+  </div>
+
+  <div class="expand-wrap">
+    <button class="expand-btn" onclick="toggleExpand(this)">
+      <span class="expand-btn-label">Unprovoked Aggression at Kindy</span>
+      <span class="expand-icon">+</span>
+    </button>
+    <div class="expand-body">
+      <div class="expand-text">Leo arrives at school from a home without a consistent morning routine — likely under-slept, having consumed a high-sugar breakfast, and already dysregulated by morning screen exposure. His nervous system is not in a state of readiness for cooperative social play before a single interaction has occurred. Aliza Pressman's 5 Cs framework shows children must feel connected before they can function cooperatively.</div>
+      <div class="input-link"><div class="input-link-label">Direct Input Link</div><div class="input-link-text">Sleep deprivation + sugar crash + screen priming + attachment anxiety = a child at 8/10 stress before school begins. Any minor trigger tips him over the edge.</div></div>
+    </div>
+  </div>
+
+  <h3>1.3 The Family System as a Direct Input</h3>
+  <p>It is clinically incomplete to analyse Leo's behaviour without analysing the family system. The following are direct drivers, not parental failings:</p>
+  <ul class="bullet-list">
+    <li><span class="bullet-dot"></span><div><strong>Parental conflict and screaming</strong> — Elevates household cortisol, disrupts co-regulation, and models that screaming is a legitimate frustration response. Leo has learned this directly from primary attachment figures.</div></li>
+    <li><span class="bullet-dot"></span><div><strong>Undermining / lack of united front</strong> — When one parent's instruction is overridden by the other, Leo learns that rules are temporary and that one parent is safe to exploit. The structural message is that limits are optional.</div></li>
+    <li><span class="bullet-dot"></span><div><strong>Rewarding poor behaviour in shops</strong> — Buying toys or treats following meltdowns is textbook intermittent reinforcement — the most powerful conditioning schedule in behavioural psychology. It directly trains escalation.</div></li>
+    <li><span class="bullet-dot"></span><div><strong>First grandchild / extended family spoiling</strong> — Leo has never experienced "no" as a normal, safe part of his world. His brain has been wired to experience limits as catastrophic, because they have been so rare.</div></li>
+  </ul>
+
+  <div class="callout" style="background:#f0fbfc;border-color:#4ab8c1">
+    <div class="callout-title" style="color:#1a7f88">📖 Key Research: Komisar on Presence</div>
+    <div class="callout-body">Erika Komisar's <em>Being There</em> identifies that children aged 0–3 who do not experience consistent, attuned emotional presence — disrupted by stress, attentional splitting between siblings, or household conflict — show measurably elevated cortisol and aggression markers. This is not about parents working; it is about the quality of attunement during the time that is present.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ INPUTS -->
+
+<div id="sec-inputs" class="section">
+  <div class="section-kicker">Section 02</div>
+
+  <h3>2.1 Screen Content: Type, Volume, and Timing</h3>
+  <div class="callout" style="background:#fef0f0;border-color:#e05c5c">
+    <div class="callout-title" style="color:#c0392b">📺 The Stimulation Threshold Problem</div>
+    <div class="callout-body">Content type matters as much as duration. Spider-Man and high-action content deliver rapid scene changes (1–3 seconds per cut), conflict resolved through physical dominance, and sustained sensory activation. For a 3-year-old whose prefrontal cortex won't fully mature until their mid-20s, this is not entertainment — it is a daily rehearsal loop for aggression pathways in the limbic system.</div>
+  </div>
+  <p>Research consistently shows television featuring aggression — even cartoon aggression — increases aggressive play in children aged 2–5 (Zimmerman &amp; Christakis, 2007). Morning screen exposure is particularly damaging: the cortisol awakening response in the first 20–30 minutes of waking is the body's biological scaffolding for the day. Disrupting it with screen stimulation sets a dysregulated baseline for the entire morning. If Leo watches Spider-Man before school, he arrives with his amygdala already primed.</p>
+
+  <div class="two-col">
+    <div class="col-card" style="border-color:#e05c5c">
+      <div class="col-card-title" style="color:#c0392b">Current Screen Impact</div>
+      <div class="col-card-item">Elevated baseline arousal throughout the day</div>
+      <div class="col-card-item">Reduced frustration tolerance</div>
+      <div class="col-card-item">Aggression normalised as conflict resolution</div>
+      <div class="col-card-item">Meltdown every time the screen turns off</div>
+      <div class="col-card-item">Desensitisation to adult instruction</div>
+    </div>
+    <div class="col-card" style="border-color:#27ae60">
+      <div class="col-card-title" style="color:#1e8449">What Replaces It</div>
+      <div class="col-card-item">No screens before school — absolute rule</div>
+      <div class="col-card-item">Max 45 min/day, afternoon window only</div>
+      <div class="col-card-item">Bluey: models regulation and family dynamics</div>
+      <div class="col-card-item">Co-view and narrate emotions on screen</div>
+      <div class="col-card-item">5-minute warning before screen off — always</div>
+    </div>
+  </div>
+
+  <h3>2.2 Sugar and Nutrition: The Gut-Brain Axis</h3>
+  <p>A diet high in refined sugar and low in fibre and micronutrients directly impacts neurochemistry, serotonin production (90% produced in the gut), and cortisol regulation. A child who eats refined sugar for breakfast experiences a glucose spike followed by a crash within 60–90 minutes — triggering a cortisol release. Leo arriving at school 90 minutes after a sugary breakfast is physiologically in a stress state before anything social has occurred.</p>
+  <p>The complete absence of vegetables is a micronutrient deficiency concern. Magnesium (leafy greens) is directly linked to nervous system regulation — deficiency causes irritability, poor sleep, and hyperactivity. Zinc deficiency impairs impulse control pathways (Jacka et al., 2017). These are established nutritional psychiatry findings, not fringe claims.</p>
+
+  <h3>2.3 Absence of Routine: The Neuroscience of Predictability</h3>
+  <p>Aliza Pressman identifies routines as "external scaffolding for an immature prefrontal cortex." The 3-year-old brain cannot create its own regulation — it borrows it from the environment. Leo has been given no environmental regulation to borrow. Jordan Peterson's parallel: predictability is not a cage, it is the foundation of freedom. A child whose world is unpredictable is perpetually scanning for threat — consuming all cognitive resources that should be going toward learning and cooperative play.</p>
+
+  <h3>2.4 The 'No' Deprivation Effect</h3>
+  <p>Dr. Becky Kennedy: a child who never hears no does not feel free — they feel unsafe. The absence of limits tells the nervous system that adults are not in charge, which means the child must be. A 3-year-old brain is not equipped for that responsibility, and the anxiety it produces is expressed as control-seeking behaviour. Buying toys in response to poor behaviour in shops is textbook intermittent reinforcement — the most powerful conditioning schedule in psychology. It directly trains escalation.</p>
+
+  <h3>2.5 Sleep Deprivation</h3>
+  <p>A 3-year-old requires 10–13 hours of sleep per 24 hours (Australian Sleep Health Foundation). With no enforced bedtime, chronic deprivation is highly probable. Sleep deprivation in toddlers produces a presentation virtually indistinguishable from ADHD: hyperactivity, emotional dysregulation, impulsivity, and aggression. Before assuming any neurodevelopmental basis for Leo's behaviours, sleep must be normalised and observed consistently for 4–6 weeks.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════ LEO ROUTINE -->
+
+<div id="sec-leo" class="section">
+  <div class="section-kicker">Section 03</div>
+
+  <div class="callout" style="background:#f0fbfc;border-color:#4ab8c1">
+    <div class="callout-title" style="color:#1a7f88">🧭 Four Design Pillars</div>
+    <div class="callout-body">(1) Cortisol regulation through predictable transitions. (2) Physical output as biological necessity, not reward. (3) Connection before correction — relational fuel before demands. (4) Sleep as non-negotiable and parent-led, not child-determined.</div>
+  </div>
+
+  <h3>School Day Routine</h3>
+  <div class="routine-row"><div class="routine-time">6:30–7:00am</div><div><div class="routine-activity">Wake — No Screen Window</div><div class="routine-detail">Morning cuddle, gentle verbal orientation ("Today is Tuesday, we have kindy"). Natural light. Leo helps make his bed simply.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Cortisol awakening response needs to settle without stimulation.</div></div></div>
+  <div class="routine-row"><div class="routine-time">7:00–7:30am</div><div><div class="routine-activity">Breakfast — Protein + Fat First</div><div class="routine-detail">Eggs, avocado, whole milk, whole fruit (not juice). Sit together at the table. No TV during meals.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Stable glucose protects against mid-morning cortisol crash at school.</div></div></div>
+  <div class="routine-row"><div class="routine-time">7:30–7:50am</div><div><div class="routine-activity">Getting Ready — Routine Chart</div><div class="routine-detail">Visual chart governs sequence. "What's next on your chart?" One instruction at a time.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Externalises authority to the chart — reduces power struggle with parent.</div></div></div>
+  <div class="routine-row"><div class="routine-time">7:50–8:10am</div><div><div class="routine-activity">Transition + Physical Movement</div><div class="routine-detail">Walk purposefully to car or kindy. If driving, talk to Leo about who he'll see and what he'll do.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Gross motor movement before school regulates the vestibular system.</div></div></div>
+  <div class="routine-row"><div class="routine-time">School hours</div><div><div class="routine-activity">Kindy / Preschool</div><div class="routine-detail">Consistent drop-off ritual — same words, same gesture, same short duration. No prolonged negotiation.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Predictable goodbye reduces separation cortisol spike significantly.</div></div></div>
+  <div class="routine-row"><div class="routine-time">3:00–3:30pm</div><div><div class="routine-activity">Pickup Snack + Decompression</div><div class="routine-detail">Protein snack. Low demand for 20 minutes. No interrogation about the day immediately.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">After 6hrs social demand, regulatory reserves are depleted. Demands trigger meltdowns.</div></div></div>
+  <div class="routine-row"><div class="routine-time">3:30–5:00pm</div><div><div class="routine-activity">Outdoor Physical Play</div><div class="routine-detail">Backyard or park. Unstructured. Parents present but not directing.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">90 min gross motor play measurably reduces evening dysregulation.</div></div></div>
+  <div class="routine-row"><div class="routine-time">5:00–5:45pm</div><div><div class="routine-activity">Screen — Max 45 Min, Calm Content</div><div class="routine-detail">Bluey preferred. Co-view when possible. Narrate emotions: "Bluey is upset because she didn't get her turn..."</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Content becomes a co-regulation tool rather than passive stimulation delivery.</div></div></div>
+  <div class="routine-row"><div class="routine-time">5:45–6:30pm</div><div><div class="routine-activity">Dinner Prep + Connection</div><div class="routine-detail">Leo has a role — washing veg, stirring, setting the table. Family dinner at table, no screens.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Food involvement increases vegetable acceptance 30–50% (Holley et al., 2015).</div></div></div>
+  <div class="routine-row"><div class="routine-time">6:30–7:00pm</div><div><div class="routine-activity">Bath — Parasympathetic Wind-Down</div><div class="routine-detail">Same time nightly. Warm water activates the parasympathetic nervous system.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Critical cortisol descent window before sleep.</div></div></div>
+  <div class="routine-row"><div class="routine-time">7:00–7:15pm</div><div><div class="routine-activity">Bedtime Routine</div><div class="routine-detail">Pyjamas → teeth → 2 books (choice of 3) → one song → lights out. Parent leaves.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Bounded choice maintains felt agency without giving structural control.</div></div></div>
+  <div class="routine-row"><div class="routine-time">7:15pm</div><div><div class="routine-activity">Lights Out — Non-Negotiable</div><div class="routine-detail">"I love you. Sleep time. I'll see you in the morning." One return max if genuinely needed.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">3yr olds need 10–13hrs sleep. 7:15pm is the minimum for a 6:30am wake.</div></div></div>
+
+  <h3>Weekend Adjustments</h3>
+  <p>Wake can extend to 7:00–7:30am. Afternoon outdoor time becomes a longer outing — park, beach, sports oval. Include 20–30 minutes of dedicated one-on-one time with each parent: child leads, no phone, no agenda.</p>
+
+  <div class="callout" style="background:#fffbf0;border-color:#d4a843">
+    <div class="callout-title" style="color:#9a7010">⭐ 'Special Time' Protocol — Dr. Becky Kennedy</div>
+    <div class="callout-body">20 minutes, one parent, one child, child leads the play. Parent narrates, does not direct. No phone. No correction unless safety is at risk. Say at the start: "This is your special time with me — you pick what we do." This is neurologically equivalent to a stress-reset for the child's attachment system, and the single most powerful relational deposit available to a parent.</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════ BABY ROUTINE -->
+
+<div id="sec-baby" class="section">
+  <div class="section-kicker">Section 04</div>
+
+  <div class="callout" style="background:#f0fbfc;border-color:#4ab8c1">
+    <div class="callout-title" style="color:#1a7f88">🌱 Prevention as Strategy</div>
+    <div class="callout-body">The 1-year-old is not currently exhibiting concerning behaviours — but the conditions that produced Leo's trajectory are present in this household. Early structure, attuned response, and proactive limit-setting in the first 2 years are the most powerful preventive developmental tools available.</div>
+  </div>
+
+  <h3>Daily Routine (12 Months)</h3>
+  <div class="routine-row"><div class="routine-time">6:30–7:00am</div><div><div class="routine-activity">Wake + Morning Feed</div><div class="routine-detail">Milk feed on waking. Calm, low stimulation. Morning light exposure.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Circadian entrainment; establishes hunger-satiety cycles supporting sleep.</div></div></div>
+  <div class="routine-row"><div class="routine-time">7:15–8:00am</div><div><div class="routine-activity">Breakfast — Varied Solids</div><div class="routine-detail">Soft roasted veg, egg, yoghurt, banana. Eat together as a family.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Flavour and texture acceptance is neurologically set before 18 months.</div></div></div>
+  <div class="routine-row"><div class="routine-time">8:00–10:00am</div><div><div class="routine-activity">Floor Play — No Screens</div><div class="routine-detail">Unstructured. Parent nearby but not always directing. Object permanence games.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Builds independent play capacity — a key regulatory skill at age 3.</div></div></div>
+  <div class="routine-row"><div class="routine-time">10:00–11:30am</div><div><div class="routine-activity">Morning Nap</div><div class="routine-detail">Consistent cue: blinds, white noise, sleep sack. Put down drowsy but awake.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Self-settling at 12 months reduces night wakings and builds self-regulation.</div></div></div>
+  <div class="routine-row"><div class="routine-time">12:00pm</div><div><div class="routine-activity">Lunch — Finger Foods</div><div class="routine-detail">Protein + vegetable + carb. Expect mess — this is developmental.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Tactile food exploration at 12 months reduces sensory food aversion at age 3.</div></div></div>
+  <div class="routine-row"><div class="routine-time">12:30–2:30pm</div><div><div class="routine-activity">Awake Play — Sensory + Outdoor</div><div class="routine-detail">Sand, water, grass, textured materials. Brief outdoor exposure daily.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Sensory integration at 12 months protects against sensory sensitivities later.</div></div></div>
+  <div class="routine-row"><div class="routine-time">2:30–4:00pm</div><div><div class="routine-activity">Afternoon Nap</div><div class="routine-detail">Same cue as morning. Target: 2–3hrs total daytime sleep.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Under-slept 1yr olds show same cortisol dysregulation as under-slept 3yr olds.</div></div></div>
+  <div class="routine-row"><div class="routine-time">4:00–5:30pm</div><div><div class="routine-activity">Family Activity — Sibling Time</div><div class="routine-detail">Include baby in Leo's activity. Narrate: "Leo is running! Are you watching him?"</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Early positive sibling association builds connection, not competition.</div></div></div>
+  <div class="routine-row"><div class="routine-time">5:30–6:00pm</div><div><div class="routine-activity">Dinner</div><div class="routine-detail">Same foods as family where possible. Introduce herbs and mild spice now.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Shared mealtimes from infancy associate eating with connection, not battle.</div></div></div>
+  <div class="routine-row"><div class="routine-time">6:00–6:30pm</div><div><div class="routine-activity">Bath — Sensory Wind-Down</div><div class="routine-detail">Warm bath, same time nightly. Narrate caregiving: "Now we wash your arms..."</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Language narration during caregiving directly builds secure attachment.</div></div></div>
+  <div class="routine-row"><div class="routine-time">6:30–7:00pm</div><div><div class="routine-activity">Bedtime</div><div class="routine-detail">Feed, pyjamas, one book, one song, lights out. Put down awake. Leave.</div></div><div class="routine-why"><div class="routine-why-label">Why</div><div class="routine-why-text">Aligned bedtime with Leo protects both children's circadian rhythms.</div></div></div>
+
+  <div class="callout" style="background:#fef0f0;border-color:#e05c5c;margin-top:24px">
+    <div class="callout-title" style="color:#c0392b">📺 No Screens Under 18 Months — WHO / AAP Guidelines</div>
+    <div class="callout-body">No screen time (other than video calls) for children under 18–24 months. The developing visual cortex, attention system, and language acquisition centres are all disrupted by screen exposure at this age. Every screen-free month now is an investment in regulation capacity at age 3.</div>
+  </div>
+
+  <h3>Early Limit-Setting — Start Now</h3>
+  <p>When the baby does something unsafe: calm face, calm voice, redirect the body. "That's not for mouths — here's what is." This is not punishment. It is the early installation of the neural expectation that adults set kind, clear limits. A child who learns this at 12 months has a fundamentally different relationship with authority at age 3 than Leo currently does.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ PLAN -->
+
+<div id="sec-plan" class="section">
+  <div class="section-kicker">Section 05</div>
+
+  <div class="callout" style="background:#fffbf0;border-color:#d4a843">
+    <div class="callout-title" style="color:#9a7010">🎙 Podcast Structure — 45 Minutes</div>
+    <div class="callout-body">Tomorrow (8 min) → Weekend (10 min) → Next Week (12 min) → This Month (15 min). Each section has a clear through-line, concrete actions, and the 'why' embedded for listener comprehension.</div>
+  </div>
+
+  <div class="plan-tabs">
+    <button class="plan-tab active" style="background:#c0392b;color:#fff;border-color:#c0392b" onclick="showPlan('tomorrow',this,'#c0392b')">Tomorrow</button>
+    <button class="plan-tab" onclick="showPlan('weekend',this,'#c45f38')">Weekend</button>
+    <button class="plan-tab" onclick="showPlan('nextweek',this,'#1a7f88')">Next Week</button>
+    <button class="plan-tab" onclick="showPlan('month',this,'#9a7010')">This Month</button>
+  </div>
+
+  <!-- TOMORROW -->
+
+  <div id="plan-tomorrow" class="plan-section active">
+    <div class="action-card">
+      <div class="critical-tag">Critical</div>
+      <div class="action-card-inner"><div class="action-num">01</div><div><div class="action-title">Parent Alignment Meeting Tonight</div><div class="action-body">Before tomorrow, both parents must agree on three things: (1) No screens before school. (2) If Leo melts down in a shop, you leave — no toy, no treat, ever. (3) When one parent gives an instruction, the other does not override it in Leo's presence. If you disagree, discuss it privately afterward. A child who can divide his parents will — not from malice, but from the same logic water finds the crack in concrete.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="critical-tag">Critical</div>
+      <div class="action-card-inner"><div class="action-num">02</div><div><div class="action-title">No Screen Before School — Starting Tomorrow Morning</div><div class="action-body">This is the single highest-leverage change available for immediate effect. No TV, no tablet, no phone before school. Replace with: breakfast together, visual routine chart, and 5 minutes of physical movement before the car. Leo will protest. Hold the boundary warmly: "TV is in the afternoon now. Let's check your chart." State it once and move on.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">03</div><div><div class="action-title">Protein + Fat Breakfast Tomorrow Morning</div><div class="action-body">Before bed tonight, set out eggs or ensure avocado, cheese, or yoghurt is available. Even if Leo refuses, offer it and don't replace with cereal or jam toast. "This is what we're having this morning." Not a negotiation. He will likely eat more than you expect.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">04</div><div><div class="action-title">Set a Firm Bedtime and Keep It Tonight</div><div class="action-body">Tonight, Leo goes to bed at 7:00pm. Begin wind-down at 6:30pm. Two books, one song, lights out. You leave. If he comes out, return him with one sentence: "Sleep time. I love you. Back to bed." The first night will be hard. Do it anyway. By night five it will be normal.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">05</div><div><div class="action-title">One Connection Moment Before Any Demand</div><div class="action-body">Tomorrow morning, before asking Leo to do anything, spend 3 minutes on the floor with him. No agenda. Follow his lead. Then transition into the routine. Dr. Becky Kennedy calls this a "connection deposit." A child who has just received genuine, uninterrupted parental attention is measurably more cooperative in the following 30 minutes.</div></div></div>
+    </div>
+  </div>
+
+  <!-- WEEKEND -->
+
+  <div id="plan-weekend" class="plan-section">
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">01</div><div><div class="action-title">Set Up the Visual Routine Chart</div><div class="action-body">A physical chart with pictures (not just words) at Leo's eye level for morning and evening routines. Walk through it with him this weekend — let him help stick the pictures. From Monday, the chart governs the sequence, not the parent's verbal instruction. "What does your chart say next?" removes the parent as direct authority figure and places it on an external structure Leo helped create.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">02</div><div><div class="action-title">Special Time: One Parent, One Child, 20 Minutes Each</div><div class="action-body">Each parent does 20 minutes of dedicated one-on-one time with Leo. Phone in another room. Leo picks from a bounded choice. Follow his lead entirely — no correction, no agenda. This is the relational deposit that makes limit-setting credible. A child who feels genuinely connected to a parent will, over time, be motivated to maintain that connection. That is the lever for behaviour change.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">03</div><div><div class="action-title">One Big Outdoor Activity — 90+ Minutes</div><div class="action-body">Plan one substantial outdoor activity this weekend — not a shopping trip. A park, beach, or sports oval. At least 90 minutes of unstructured physical movement. This depletes the physiological energy currently expressed as aggression, and is a co-regulation experience when parents are calm and present alongside a moving child.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">04</div><div><div class="action-title">The 'Big Brother' Conversation</div><div class="action-body">In a calm moment this weekend, tell Leo a story about being a big brother as a role of strength. "You are [baby]'s big brother. He watches you. He wants to be just like you." Children's sense of identity shapes behaviour. Leo currently experiences little brother as a threat. Begin reframing him as Leo's first follower. This is not a one-time conversation — consistency is what embeds it.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">05</div><div><div class="action-title">Remove 60–70% of Leo's Toys</div><div class="action-body">Quietly rotate the majority of Leo's toys out of visible access. Research from the University of Toledo (Dauch et al., 2018) found toddlers play more creatively and for longer with four toys than with sixteen. Too many choices overwhelm the prefrontal cortex — the same region managing impulse control. Keep out: one building set, one physical toy, one imaginative play item, one book selection. Store and rotate monthly.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="critical-tag">Critical</div>
+      <div class="action-card-inner"><div class="action-num">06</div><div><div class="action-title">Contact Extended Family — United Front Briefing</div><div class="action-body">One parent sends a kind, clear message to grandparents and relevant family: "We're working on Leo's behaviour and consistency is essential right now. Please don't buy toys or treats when you see him — instead: time, physical play, and following our lead on limits. We really appreciate your support." This is non-negotiable for the plan to work.</div></div></div>
+    </div>
+  </div>
+
+  <!-- NEXT WEEK -->
+
+  <div id="plan-nextweek" class="plan-section">
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">01</div><div><div class="action-title">Run the Routine Chart Every Morning and Evening</div><div class="action-body">The power of the chart is consistency, not perfection. Use it every morning and evening this week. When Leo resists, point to the chart: "I know. What's next on your chart?" You are building a neural groove. By day five, he will begin moving toward the chart before you prompt him. That is the beginning of self-regulation.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="critical-tag">Critical</div>
+      <div class="action-card-inner"><div class="action-num">02</div><div><div class="action-title">OT Assessment Monday — Go In Prepared</div><div class="action-body">Write down specific behaviours, time of day they occur, what preceded them (food, sleep, screen content), and how you responded. Ask specifically: "Is there a sensory diet we can implement at home?" Share this report and the routine chart as context. Request the OT and kindy teacher are in direct communication. Three-way alignment between home, OT, and school is the gold standard.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">03</div><div><div class="action-title">Implement the Two-Step Consequence System</div><div class="action-body">When Leo is aggressive or refuses a direct instruction — Step 1 (calm, eye level): "I need you to [specific instruction]. You can do it yourself, or I can help you. You choose." Step 2 (if non-compliance continues): "I'm going to help you now." Then physically assist — calmly, without drama, no negotiation. No third warning. This must be consistent across both parents.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">04</div><div><div class="action-title">Full Breakfast Overhaul This Week</div><div class="action-body">Refined sugar is off the morning menu. Every morning: egg (any style), yoghurt with banana, avocado on toast, or a smoothie with hidden spinach, banana, and yoghurt. If he refuses, leave it and move on. Do not replace with cereal or jam toast. Within 3–5 days, hunger wins. The glucose stabilisation will produce a noticeably calmer mid-morning — at school and at home.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">05</div><div><div class="action-title">Three Hidden Vegetable Meals This Week</div><div class="action-body">(1) Pasta bolognese with blended carrot, zucchini, and capsicum in the sauce. (2) Pizza with spinach and mushroom blended into the tomato base. (3) Egg muffins with grated zucchini and cheese. Leo does not need to know. He needs the nutrients. The gut microbiome begins shifting within 2 weeks of increased vegetable fibre — behavioural effects follow within a month.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="critical-tag">Critical</div>
+      <div class="action-card-inner"><div class="action-num">06</div><div><div class="action-title">Parental Regulation Plan — Name It Before You Need It</div><div class="action-body">Both parents agree on a physical exit strategy for when they feel themselves escalating. "When I feel my voice rising, I will say I need a moment and walk to the kitchen." You cannot co-regulate a child when your own nervous system is dysregulated. The child's stress system mirrors the adult's — when you escalate, Leo escalates. Agree on a signal between you. Use it without shame.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">07</div><div><div class="action-title">Kindy Communication — Share the Plan</div><div class="action-body">Send a brief note or request a short call with Leo's kindy teacher. Share that you are implementing structural changes at home and working with an OT. Ask: "What triggers are you seeing? What precedes the incidents?" This information is invaluable for the OT. It also signals to the school that you are engaged and proactive.</div></div></div>
+    </div>
+  </div>
+
+  <!-- THIS MONTH -->
+
+  <div id="plan-month" class="plan-section">
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">01</div><div><div class="action-title">Week 1–2: Hold the Structure Without Expecting Results</div><div class="action-body">The first two weeks will likely involve escalation before improvement. This is clinically normal — called an "extinction burst." When a previously-rewarded behaviour stops being rewarded, it intensifies before it extinguishes. Leo will push harder than ever in the first 10–14 days. He is testing whether the new structure is real. Your job is to demonstrate that it is. Every time you hold the limit, you deposit into his felt security.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">02</div><div><div class="action-title">Week 2: Begin Emotion Coaching Language</div><div class="action-body">When Leo is calm — not mid-meltdown — begin naming emotions in real time. During play: "You look really proud of that tower." After a difficult moment: "That was really hard for you. You felt so angry you hit. We're going to find other ways to let that angry out." Aliza Pressman's research shows children whose parents name emotions consistently develop emotional vocabulary — the single greatest predictor of reduced physical aggression in 3–5 year olds.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="critical-tag">Critical</div>
+      <div class="action-card-inner"><div class="action-num">03</div><div><div class="action-title">Week 2–3: Parental Relationship as Clinical Priority</div><div class="action-body">The co-parenting undermining and public disagreement are direct drivers of Leo's instability. Options: (1) A single session with a family therapist to establish co-parenting alignment. (2) A written agreement: disagreements are handled privately, after the fact, respectfully. Children whose parents model respectful conflict resolution show significantly better self-regulation at 4 and 5. Leo is watching everything.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">04</div><div><div class="action-title">Week 3: Add Regulation Activities to the Routine</div><div class="action-body">Three additions: (1) Morning — 5 minutes of jumping or running before school. Discharges cortisol and activates the proprioceptive system. (2) Pre-dinner — playdough, kinetic sand, or water play. Heavy sensory input before the sit-down transition. (3) Pre-bed — deep pressure: firm hugs, rolling in a blanket. These are not rewards. They are part of the routine, and become regulating in themselves through predictability.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">05</div><div><div class="action-title">Week 3–4: Integrate OT Findings Into This Framework</div><div class="action-body">Treat OT recommendations as additions to this routine structure, not a separate track. The sensory diet, if prescribed, slots directly into the morning, pre-school, and pre-bed windows here. Share this report with the OT as context for their recommendations. Request they correspond directly with Leo's kindy.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">06</div><div><div class="action-title">Week 4: Assess and Recalibrate</div><div class="action-body">Review with your partner at 30 days: What's working? What is Leo doing now that he wasn't 4 weeks ago? What are we still finding hard to hold? Make one adjustment at a time. The 30-day goal is not a transformed child — it is: the structure is real, limits are held by both parents, mornings are calmer, and Leo is asleep by 7:15pm. If all four are true, you are succeeding.</div></div></div>
+    </div>
+    <div class="action-card">
+      <div class="action-card-inner"><div class="action-num">07</div><div><div class="action-title">The Long Game: What Sustained Change Actually Requires</div><div class="action-body">Dr. Becky Kennedy's core thesis: the parent's own regulation is the most powerful variable in the child's development. Jordan Peterson's parallel: you cannot expect order in your children's world if you haven't established it in your own. Leo's nervous system will take 3–6 months of consistent input to fully reorganise. The parents who report the greatest transformation are uniformly those who worked on their own regulation, their co-parenting relationship, and their consistency — while holding warmth and delight in the child at the centre.</div></div></div>
+    </div>
+
+```
+<div class="closing">
+  <div class="closing-label">A Final Note for the Recording</div>
+  <p>The parents of a child like Leo are not failing parents. They are parents navigating one of the most structurally challenging configurations in early childhood: two children under four, an extended family system still adjusting, a co-parenting relationship under pressure, and a child whose dysregulation has become the household weather pattern.</p><br>
+  <p>The good news is substantial — Leo is three. His brain is more plastic, more responsive to environmental change, and more capable of rapid reorganisation than it will ever be again. The changes described here are architectural. Change the structure and the outputs follow. Not immediately. Not perfectly. But inexorably.</p>
+  <div class="closing-quote">"The curious paradox is that when I accept myself just as I am, then I can change." — Carl Rogers. Leo cannot regulate what he cannot first feel safe enough to release. Safety comes from structure, from connection, and from parents who are bigger, stronger, wiser — and kind.</div>
+</div>
+```
+
+  </div>
+
+</div><!-- end plan -->
+</div><!-- end content -->
+
+<script>
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggleExpand(btn) {
+  var body = btn.nextElementSibling;
+  var icon = btn.querySelector('.expand-icon');
+  var isOpen = body.classList.contains('open');
+  body.classList.toggle('open');
+  icon.style.transform = isOpen ? 'none' : 'rotate(45deg)';
+}
+
+function showPlan(id, btn, col) {
+  document.querySelectorAll('.plan-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.plan-tab').forEach(b => {
+    b.style.background = '#fff';
+    b.style.color = '#7a839a';
+    b.style.borderColor = '#e2e6f0';
+  });
+  document.getElementById('plan-' + id).classList.add('active');
+  btn.style.background = col;
+  btn.style.color = '#fff';
+  btn.style.borderColor = col;
+}
+</script>
+
+</body>
+</html>
